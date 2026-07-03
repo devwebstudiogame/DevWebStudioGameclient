@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexCore Systems — Solutions Informatiques Avancées</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --night:    #080C14;
+      --deep:     #0A1628;
+      --steel:    #1A3A6B;
+      --cyan:     #00D4FF;
+      --cyan-dim: #00D4FF33;
+      --white:    #F0F4FF;
+      --slate:    #8B9CC0;
+      --glass:    rgba(255,255,255,0.04);
+      --glass-b:  rgba(0,212,255,0.08);
+      --radius:   12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--night);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 6vw;
+      transition: background .4s, backdrop-filter .4s;
+    }
+    nav.scrolled {
+      background: rgba(8,12,20,.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,212,255,.1);
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.35rem; letter-spacing: -.02em;
+      color: var(--white); text-decoration: none;
+    }
+    .nav-logo span { color: var(--cyan); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--slate); font-size: .875rem; font-weight: 500;
+      text-decoration: none; letter-spacing: .03em; text-transform: uppercase;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan); font-family: 'Space Grotesk', sans-serif;
+      font-size: .85rem; font-weight: 600; letter-spacing: .05em;
+      padding: .55rem 1.4rem; border-radius: 6px; cursor: pointer;
+      text-transform: uppercase; transition: background .2s, color .2s;
+    }
+    .nav-cta:hover { background: var(--cyan); color: var(--night); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--white); transition: .3s; }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; height: 100vh; min-height: 700px;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; overflow: hidden;
+    }
+    canvas#grid {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none;
+    }
+    .hero-bg-gradient {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, #0E2045 0%, var(--night) 70%);
+    }
+    .hero-content {
+      position: relative; z-index: 2; max-width: 820px; padding: 0 2rem;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: var(--glass-b); border: 1px solid rgba(0,212,255,.25);
+      border-radius: 100px; padding: .35rem 1rem;
+      font-size: .75rem; font-weight: 500; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--cyan);
+      margin-bottom: 2rem;
+    }
+    .hero-badge::before {
+      content: ''; width: 6px; height: 6px;
+      background: var(--cyan); border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(0,212,255,.5); }
+      50% { opacity:.7; box-shadow: 0 0 0 6px rgba(0,212,255,0); }
+    }
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 700; line-height: 1.08; letter-spacing: -.03em;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title .accent { color: var(--cyan); }
+    .hero-sub {
+      color: var(--slate); font-size: clamp(1rem, 2vw, 1.2rem);
+      max-width: 580px; margin: 0 auto 2.8rem;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--cyan); color: var(--night);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: .9rem; letter-spacing: .04em;
+      padding: .85rem 2.2rem; border-radius: 8px; border: none;
+      cursor: pointer; text-transform: uppercase;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 0 24px rgba(0,212,255,.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(0,212,255,.55); }
+    .btn-ghost {
+      background: transparent; color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: .9rem; letter-spacing: .04em;
+      padding: .85rem 2.2rem; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.15); cursor: pointer;
+      text-transform: uppercase; transition: border-color .2s;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,.4); }
+    .scroll-cue {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .4rem;
+      color: var(--slate); font-size: .7rem; letter-spacing: .1em;
+      text-transform: uppercase; z-index: 2;
+      animation: float 3s ease-in-out infinite;
+    }
+    .scroll-cue svg { width: 20px; opacity: .5; }
+    @keyframes float { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+    /* ── STATS ── */
+    #stats {
+      border-top: 1px solid rgba(255,255,255,.06);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      background: var(--deep);
+    }
+    .stats-inner {
+      display: flex; flex-wrap: wrap;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .stat-item {
+      flex: 1 1 200px; padding: 3rem 2.5rem;
+      border-right: 1px solid rgba(255,255,255,.06);
+      text-align: center;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.2rem, 4vw, 3rem);
+      font-weight: 700; color: var(--cyan); line-height: 1;
+      margin-bottom: .4rem;
+    }
+    .stat-label { color: var(--slate); font-size: .85rem; letter-spacing: .04em; }
+
+    /* ── SECTIONS COMMON ── */
+    section { padding: 7rem 6vw; }
+    .section-tag {
+      display: inline-block;
+      font-size: .72rem; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--cyan);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 700; letter-spacing: -.025em; line-height: 1.15;
+      margin-bottom: 1.2rem;
+    }
+    .section-desc {
+      color: var(--slate); font-size: 1.05rem;
+      max-width: 520px; line-height: 1.75;
+    }
+
+    /* ── SERVICES ── */
+    #services { background: var(--night); }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.05);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 4rem;
+    }
+    .service-card {
+      background: var(--night); padding: 2.5rem 2rem;
+      transition: background .3s;
+      cursor: default;
+    }
+    .service-card:hover { background: #0D1420; }
+    .service-icon {
+      width: 48px; height: 48px; margin-bottom: 1.5rem;
+      border-radius: 10px;
+      background: var(--glass-b);
+      border: 1px solid rgba(0,212,255,.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+    .service-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem; font-weight: 600; margin-bottom: .6rem;
+    }
+    .service-card p { color: var(--slate); font-size: .9rem; line-height: 1.7; }
+    .service-link {
+      display: inline-flex; align-items: center; gap: .35rem;
+      margin-top: 1.2rem; color: var(--cyan);
+      font-size: .85rem; font-weight: 600; letter-spacing: .03em;
+      text-decoration: none; transition: gap .2s;
+    }
+    .service-link:hover { gap: .6rem; }
+
+    /* ── ABOUT / SPLIT ── */
+    #about { background: var(--deep); }
+    .split { display: flex; gap: 6rem; align-items: center; max-width: 1200px; margin: 0 auto; }
+    .split-text { flex: 1; }
+    .split-visual { flex: 1; position: relative; }
+    .terminal-window {
+      background: #060A10; border: 1px solid rgba(0,212,255,.2);
+      border-radius: var(--radius); overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 60px rgba(0,212,255,.08);
+    }
+    .terminal-bar {
+      background: #0E1A2B; padding: .7rem 1rem;
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .t-dot.r { background: #FF5F57; }
+    .t-dot.y { background: #FFBD2E; }
+    .t-dot.g { background: #28C840; }
+    .terminal-body { padding: 1.8rem 1.6rem; font-family: monospace; font-size: .82rem; line-height: 1.9; }
+    .t-comment { color: #445E7A; }
+    .t-cmd { color: var(--cyan); }
+    .t-ok { color: #28C840; }
+    .t-txt { color: #8B9CC0; }
+    .t-hl { color: var(--white); }
+    .blink { animation: blink 1.2s step-end infinite; color: var(--cyan); }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
+
+    .feature-list { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .feature-item {
+      display: flex; align-items: flex-start; gap: 1rem;
+      padding: 1rem 1.2rem;
+      background: var(--glass); border: 1px solid rgba(255,255,255,.07);
+      border-radius: 8px;
+    }
+    .feature-check {
+      width: 22px; height: 22px; flex-shrink: 0;
+      background: rgba(0,212,255,.15); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; color: var(--cyan); margin-top: .1rem;
+    }
+    .feature-item strong { display: block; font-size: .9rem; margin-bottom: .2rem; }
+    .feature-item span { font-size: .82rem; color: var(--slate); }
+
+    /* ── PROCESS ── */
+    #process { background: var(--night); }
+    .process-inner { max-width: 1200px; margin: 0 auto; }
+    .process-header { margin-bottom: 4rem; }
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0; position: relative;
+    }
+    .process-steps::before {
+      content: '';
+      position: absolute; top: 32px; left: 10%; right: 10%; height: 1px;
+      background: linear-gradient(to right, transparent, var(--cyan), transparent);
+      z-index: 0;
+    }
+    .process-step { position: relative; z-index: 1; padding: 0 1.5rem; text-align: center; }
+    .step-num {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--night); border: 1px solid var(--cyan);
+      color: var(--cyan); font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+      box-shadow: 0 0 20px rgba(0,212,255,.25);
+    }
+    .process-step h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem; font-weight: 600; margin-bottom: .5rem;
+    }
+    .process-step p { font-size: .85rem; color: var(--slate); }
+
+    /* ── TESTIMONIALS ── */
+    #testimonials { background: var(--deep); }
+    .testimonials-inner { max-width: 1100px; margin: 0 auto; }
+    .testimonials-header { margin-bottom: 3.5rem; }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .testi-card {
+      background: var(--glass); border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius); padding: 2rem;
+      transition: border-color .3s, transform .3s;
+    }
+    .testi-card:hover { border-color: rgba(0,212,255,.3); transform: translateY(-4px); }
+    .stars { color: var(--cyan); font-size: .85rem; margin-bottom: 1rem; }
+    .testi-card blockquote {
+      font-size: .95rem; line-height: 1.75; color: var(--white);
+      font-style: italic; margin-bottom: 1.5rem;
+    }
+    .testi-author { display: flex; align-items: center; gap: .8rem; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--steel), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: .85rem; color: var(--night);
+    }
+    .author-info strong { display: block; font-size: .9rem; }
+    .author-info span { font-size: .78rem; color: var(--slate); }
+
+    /* ── CTA BAND ── */
+    #cta-band {
+      background: linear-gradient(135deg, #0A1E3A 0%, #0D2847 100%);
+      border-top: 1px solid rgba(0,212,255,.15);
+      border-bottom: 1px solid rgba(0,212,255,.15);
+      padding: 6rem 6vw; text-align: center;
+    }
+    #cta-band .section-title { max-width: 600px; margin: 0 auto 1rem; }
+    #cta-band .section-desc { margin: 0 auto 2.5rem; text-align: center; max-width: 480px; }
+    #cta-band .hero-actions { margin: 0 auto; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--night);
+      border-top: 1px solid rgba(255,255,255,.06);
+      padding: 4rem 6vw 2rem;
+    }
+    .footer-top {
+      display: flex; flex-wrap: wrap; gap: 4rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      margin-bottom: 2rem;
+    }
+    .footer-brand { flex: 1.5 1 240px; }
+    .footer-brand .nav-logo { font-size: 1.5rem; display: inline-block; margin-bottom: 1rem; }
+    .footer-brand p { color: var(--slate); font-size: .875rem; line-height: 1.75; max-width: 280px; }
+    .footer-col { flex: 1 1 140px; }
+    .footer-col h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: .8rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--slate); margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .75rem; }
+    .footer-col a { color: var(--white); font-size: .875rem; text-decoration: none; transition: color .2s; }
+    .footer-col a:hover { color: var(--cyan); }
+    .footer-bottom {
+      display: flex; flex-wrap: wrap; gap: 1rem;
+      justify-content: space-between; align-items: center;
+    }
+    .footer-bottom p { font-size: .78rem; color: var(--slate); }
+    .social-links { display: flex; gap: 1rem; }
+    .social-link {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--glass); border: 1px solid rgba(255,255,255,.08);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--slate); font-size: .8rem; text-decoration: none;
+      transition: border-color .2s, color .2s;
+    }
+    .social-link:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s, transform .7s; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .split { flex-direction: column; gap: 3rem; }
+      .process-steps::before { display: none; }
+      nav .nav-links, nav .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .nav-links.open {
+        display: flex; flex-direction: column; gap: 1rem;
+        position: fixed; inset: 0; background: rgba(8,12,20,.97);
+        padding: 6rem 2rem; z-index: 99;
+      }
+      .nav-links.open a { font-size: 1.4rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Nex<span>Core</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">À propos</a></li>
+    <li><a href="#process">Méthode</a></li>
+    <li><a href="#testimonials">Clients</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta-band').scrollIntoView({behavior:'smooth'})">Nous contacter</button>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-gradient"></div>
+  <canvas id="grid"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">Infrastructure Next-Gen &mdash; Paris, France</div>
+    <h1 class="hero-title">
+      L'informatique<br>pensée pour<br><span class="accent">l'avenir.</span>
+    </h1>
+    <p class="hero-sub">
+      NexCore Systems conçoit, déploie et sécurise les architectures qui propulsent les entreprises ambitieuses.
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">Découvrir nos services</button>
+      <button class="btn-ghost" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">En savoir plus</button>
+    </div>
+  </div>
+  <div class="scroll-cue">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    Scroll
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stats-inner">
+    <div class="stat-item reveal">
+      <div class="stat-number" data-target="350">0</div>
+      <div class="stat-label">Projets livrés</div>
+    </div>
+    <div class="stat-item reveal">
+      <div class="stat-number" data-target="99.97">0</div>
+      <div class="stat-label">% uptime garanti</div>
+    </div>
+    <div class="stat-item reveal">
+      <div class="stat-number" data-target="120">0</div>
+      <div class="stat-label">Clients actifs</div>
+    </div>
+    <div class="stat-item reveal">
+      <div class="stat-number" data-target="12">0</div>
+      <div class="stat-label">Années d'expertise</div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div style="max-width:1200px;margin:0 auto">
+    <p class="section-tag">Ce que nous faisons</p>
+    <h2 class="section-title reveal">Des solutions complètes,<br>de l'infra au code.</h2>
+    <p class="section-desc reveal">De la mise en place des fondations techniques à la sécurisation de vos données, chaque service est pensé pour s'intégrer dans un écosystème cohérent.</p>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon">☁️</div>
+        <h3>Cloud & Infrastructure</h3>
+        <p>Architecture hybride, migration cloud, IaC avec Terraform. Nous concevons des infrastructures résilientes qui évoluent avec votre activité.</p>
+        <a href="#" class="service-link">Explorer →</a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🔒</div>
+        <h3>Cybersécurité</h3>
+        <p>Audit de sécurité, SOC managé, réponse aux incidents. Protégez vos actifs avec une approche Zero Trust et un monitoring 24/7.</p>
+        <a href="#" class="service-link">Explorer →</a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">⚡</div>
+        <h3>DevOps & CI/CD</h3>
+        <p>Pipelines automatisés, Kubernetes, observabilité. Accélérez vos cycles de livraison sans sacrifier la stabilité de production.</p>
+        <a href="#" class="service-link">Explorer →</a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🤖</div>
+        <h3>IA & Data Engineering</h3>
+        <p>Plateformes MLOps, data lakes, intégration de modèles. Transformez vos données brutes en avantages concurrentiels mesurables.</p>
+        <a href="#" class="service-link">Explorer →</a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🔧</div>
+        <h3>Infogérance & Support</h3>
+        <p>Supervision proactive, maintenance corrective et évolutive. Un interlocuteur unique pour la santé de tous vos systèmes.</p>
+        <a href="#" class="service-link">Explorer →</a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">📡</div>
+        <h3>Réseaux & Connectivité</h3>
+        <p>SD-WAN, MPLS, WiFi entreprise. Des réseaux pensés pour la performance, la résilience et la simplicité de gestion.</p>
+        <a href="#" class="service-link">Explorer →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="split">
+    <div class="split-text">
+      <p class="section-tag">Notre ADN</p>
+      <h2 class="section-title reveal">Ingénieurs d'abord,<br>partenaires ensuite.</h2>
+      <p class="section-desc reveal">Fondée en 2012 à Paris, NexCore Systems rassemble 80 ingénieurs passionnés qui croient que la technologie doit servir des objectifs métier concrets — pas l'inverse.</p>
+      <div class="feature-list">
+        <div class="feature-item reveal">
+          <div class="feature-check">✓</div>
+          <div>
+            <strong>Équipes dédiées</strong>
+            <span>Chaque client dispose d'une squad assignée qui connaît son contexte en profondeur.</span>
+          </div>
+        </div>
+        <div class="feature-item reveal">
+          <div class="feature-check">✓</div>
+          <div>
+            <strong>Architecture évolutive</strong>
+            <span>Nos designs anticipent vos besoins futurs sans over-engineering coûteux au démarrage.</span>
+          </div>
+        </div>
+        <div class="feature-item reveal">
+          <div class="feature-check">✓</div>
+          <div>
+            <strong>Transparence totale</strong>
+            <span>Dashboards temps réel, reporting mensuel, accès direct aux métriques de vos systèmes.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="split-visual reveal">
+      <div class="terminal-window">
+        <div class="terminal-bar">
+          <div class="t-dot r"></div>
+          <div class="t-dot y"></div>
+          <div class="t-dot g"></div>
+        </div>
+        <div class="terminal-body">
+          <div class="t-comment"># NexCore — System Health Check v4.2.1</div>
+          <br>
+          <div><span class="t-cmd">$ </span><span class="t-hl">nexcore status --all</span></div>
+          <div class="t-txt">Scanning infrastructure nodes...</div>
+          <br>
+          <div><span class="t-ok">✔</span> <span class="t-hl">Cloud Cluster</span>  <span class="t-txt">EU-WEST-3</span>  <span class="t-ok">HEALTHY</span></div>
+          <div><span class="t-ok">✔</span> <span class="t-hl">Kubernetes</span>    <span class="t-txt">12 nodes</span>   <span class="t-ok">RUNNING</span></div>
+          <div><span class="t-ok">✔</span> <span class="t-hl">Database</span>      <span class="t-txt">PostgreSQL</span> <span class="t-ok">REPLICATED</span></div>
+          <div><span class="t-ok">✔</span> <span class="t-hl">CDN</span>           <span class="t-txt">Global</span>    <span class="t-ok">ACTIVE</span></div>
+          <div><span class="t-ok">✔</span> <span class="t-hl">Security SOC</span>  <span class="t-txt">24/7</span>       <span class="t-ok">MONITORING</span></div>
+          <br>
+          <div class="t-txt">Uptime (30d):  <span class="t-ok">99.97%</span>  •  Latency: <span class="t-ok">12ms</span></div>
+          <div class="t-txt">Incidents:     <span class="t-ok">0 critiques</span>  •  Threats blocked: <span class="t-ok">1,482</span></div>
+          <br>
+          <div><span class="t-cmd">$ </span><span class="blink">█</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="process-inner">
+    <div class="process-header">
+      <p class="section-tag">Notre méthode</p>
+      <h2 class="section-title reveal">Un déploiement<br>sans mauvaises surprises.</h2>
+    </div>
+    <div class="process-steps">
+      <div class="process-step reveal">
+        <div class="step-num">01</div>
+        <h3>Audit & Cadrage</h3>
+        <p>Analyse de l'existant, identification des risques et définition des objectifs mesurables.</p>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">02</div>
+        <h3>Architecture</h3>
+        <p>Conception de la solution avec choix technologiques justifiés et chiffrage détaillé.</p>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">03</div>
+        <h3>Déploiement</h3>
+        <p>Mise en production progressive, tests de charge et validation métier à chaque étape.</p>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-num">04</div>
+        <h3>Run & Optimisation</h3>
+        <p>Supervision continue, amélioration itérative et reporting de performance mensuel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testimonials-inner">
+    <div class="testimonials-header">
+      <p class="section-tag">Ils nous font confiance</p>
+      <h2 class="section-title reveal">Ce que disent<br>nos clients.</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <blockquote>« NexCore a transformé notre infrastructure vieillissante en une plateforme cloud moderne en moins de 4 mois. La rigueur de leur équipe et la clarté de leur communication ont fait toute la différence. »</blockquote>
+        <div class="testi-author">
+          <div class="avatar">SM</div>
+          <div class="author-info">
+            <strong>Sophie Marchand</strong>
+            <span>DSI — Groupe Véloce Retail</span>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <blockquote>« Après un incident de sécurité chez notre ancien prestataire, NexCore a mis en place un SOC complet en 6 semaines. Zéro incident critique depuis 18 mois. »</blockquote>
+        <div class="testi-author">
+          <div class="avatar">TL</div>
+          <div class="author-info">
+            <strong>Thomas Leblond</strong>
+            <span>CEO — Fintech Arkos</span>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <blockquote>« Leur pipeline CI/CD a réduit notre time-to-market de 60%. Les ingénieurs NexCore comprennent réellement les enjeux métier, pas seulement la technique. »</blockquote>
+        <div class="testi-author">
+          <div class="avatar">CA</div>
+          <div class="author-info">
+            <strong>Claire Aubry</strong>
+            <span>CTO — Startup Prismapp</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section id="cta-band">
+  <p class="section-tag">Parlons de votre projet</p>
+  <h2 class="section-title reveal">Prêt à passer<br>à la vitesse supérieure ?</h2>
+  <p class="section-desc reveal">Décrivez-nous votre défi technique. Nous revenons vers vous sous 24h avec une première analyse gratuite.</p>
+  <div class="hero-actions reveal">
+    <button class="btn-primary">Prendre rendez-vous</button>
+    <button class="btn-ghost">+33 1 84 17 64 20</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">Nex<span>Core</span></a>
+      <p>Infrastructure, sécurité et cloud pour les entreprises qui construisent demain. Basés à Paris, opérant à l'échelle européenne.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#">Cloud & Infra</a></li>
+        <li><a href="#">Cybersécurité</a></li>
+        <li><a href="#">DevOps</a></li>
+        <li><a href="#">IA & Data</a></li>
+        <li><a href="#">Infogérance</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Entreprise</h4>
+      <ul>
+        <li><a href="#">À propos</a></li>
+        <li><a href="#">Équipe</a></li>
+        <li><a href="#">Carrières</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Presse</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="#">hello@nexcore.io</a></li>
+        <li><a href="#">+33 1 84 17 64 20</a></li>
+        <li><a href="#">42 rue de la Paix, Paris 75002</a></li>
+        <li><a href="#">Mentions légales</a></li>
+        <li><a href="#">RGPD</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 NexCore Systems SAS — Tous droits réservés</p>
+    <div class="social-links">
+      <a href="#" class="social-link" title="LinkedIn">in</a>
+      <a href="#" class="social-link" title="GitHub">gh</a>
+      <a href="#" class="social-link" title="Twitter/X">𝕏</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  /* ── NAV SCROLL ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  /* ── HAMBURGER ── */
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+
+  /* ── PARTICLE GRID CANVAS ── */
+  (function() {
+    const canvas = document.getElementById('grid');
+    const ctx = canvas.getContext('2d');
+    let W, H, cols, rows, dots = [], mouse = { x: -999, y: -999 };
+    const SPACING = 40, DOT_R = 1.2, GLOW_RANGE = 140;
+
+    function resize() {
+      W = canvas.width = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+      cols = Math.ceil(W / SPACING) + 1;
+      rows = Math.ceil(H / SPACING) + 1;
+      dots = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          dots.push({ x: c * SPACING, y: r * SPACING });
+        }
+      }
+    }
+
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    });
+    canvas.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      const t = Date.now() * 0.001;
+      dots.forEach(d => {
+        const dx = d.x - mouse.x, dy = d.y - mouse.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        const mouseInfluence = Math.max(0, 1 - dist / GLOW_RANGE);
+        const wave = (Math.sin(d.x * 0.04 + t * 0.6) + Math.sin(d.y * 0.04 + t * 0.4)) * 0.5;
+        const baseAlpha = 0.12 + wave * 0.06;
+        const alpha = Math.min(1, baseAlpha + mouseInfluence * 0.75);
+        const radius = DOT_R + mouseInfluence * 2.5;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, radius, 0, Math.PI * 2);
+        if (mouseInfluence > 0.1) {
+          ctx.fillStyle = `rgba(0,212,255,${alpha})`;
+        } else {
+          ctx.fillStyle = `rgba(140,165,220,${alpha})`;
+        }
+        ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    draw();
+  })();
+
+  /* ── SCROLL REVEAL ── */
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => obs.observe(el));
+
+  /* ── COUNTER ANIMATION ── */
+  function animateCounter(el, target, decimals = 0, suffix = '') {
+    const duration = 1800;
+    const start = performance.now();
+    function update(now) {
+      const elapsed = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - elapsed, 3);
+      const value = (target * ease).toFixed(decimals);
+      el.textContent = value + suffix;
+      if (elapsed < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  const statObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const raw = parseFloat(el.dataset.target);
+      const dec = raw % 1 !== 0 ? 2 : 0;
+      animateCounter(el, raw, dec);
+      statObs.unobserve(el);
+    });
+  }, { threshold: .5 });
+
+  document.querySelectorAll('.stat-number[data-target]').forEach(el => statObs.observe(el));
+</script>
+</body>
+</html>
