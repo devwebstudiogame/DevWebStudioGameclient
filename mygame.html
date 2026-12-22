@@ -33,7 +33,7 @@
     a { color: inherit; text-decoration: none; }
     ::selection { background: var(--gold); color: var(--bg); }
 
-    /* ── THÈME NOËL (IDENTIQUE À index_2.html) ── */
+    /* ── THÈME NOËL ── */
     .xmas-lights {
       position: fixed; top: 64px; left: 0; right: 0; z-index: 90;
       display: flex; justify-content: space-around; padding: 0 2vw;
@@ -100,15 +100,27 @@
       display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.72rem;
       font-weight: 700; text-transform: uppercase; background: rgba(245,158,11,0.18); color: var(--gold); margin-bottom: 0.9rem;
     }
-    .featured h1 { font-family: var(--font-display); font-size: clamp(1.5rem, 3.2vw, 2.3rem); margin-bottom: 0.7rem; }
-    .featured p { color: var(--muted); margin-bottom: 1.4rem; }
+    .featured h1 {
+      font-family: var(--font-display); font-size: clamp(1.5rem, 3.2vw, 2.3rem); margin-bottom: 0.7rem;
+      display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .hero-logo {
+      width: 54px; height: 54px; border-radius: 12px; object-fit: cover;
+      border: 1px solid rgba(245,158,11,0.45); background: #0a0806; flex-shrink: 0;
+    }
+    .featured p { color: var(--muted); margin-bottom: 1.4rem; line-height: 1.5; }
     .featured-art {
       border-radius: 14px;
       background: radial-gradient(circle at 30% 30%, rgba(245,158,11,0.3), rgba(239,68,68,0.22), var(--bg3));
       border: 1px solid rgba(255,255,255,0.08);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 200px;
-      font-family: var(--font-display); text-align: center; padding: 1.2rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 210px;
+      font-family: var(--font-display); text-align: center; padding: 1.2rem; gap: 0.55rem;
     }
+    .featured-art img {
+      width: 128px; height: 128px; border-radius: 16px; object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+    }
+    .featured-sub { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted); }
 
     /* ── STATS ── */
     .stats-bar { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.6rem; }
@@ -140,13 +152,19 @@
     }
     .card:hover { border-color: var(--gold); transform: translateY(-3px); transition: 0.2s; }
     .thumb {
-      height: 140px; display: flex; align-items: center; justify-content: center; font-size: 3rem;
+      height: 156px; display: flex; align-items: center; justify-content: center;
       background: linear-gradient(135deg, var(--bg3), rgba(239,68,68,0.18));
+      padding: 0.75rem;
+    }
+    .thumb img {
+      width: 100%; height: 100%; max-width: 168px; max-height: 132px;
+      border-radius: 12px; object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.12);
     }
     .card-body { padding: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
     .meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
     .card h3 { font-family: var(--font-display); font-size: 1rem; }
-    .card p { color: var(--muted); font-size: 0.87rem; flex: 1; }
+    .card p { color: var(--muted); font-size: 0.87rem; flex: 1; line-height: 1.45; }
     .card-stats { font-size: 0.78rem; color: var(--cyan); display: flex; justify-content: space-between; }
     .card-actions { display: flex; gap: 0.5rem; }
 
@@ -158,6 +176,14 @@
     }
     dialog::backdrop { background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.2rem; background: var(--bg3); }
+    .modal-title {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-family: var(--font-display); color: var(--gold); font-size: 0.92rem;
+    }
+    .modal-logo {
+      width: 28px; height: 28px; border-radius: 6px; object-fit: cover;
+      border: 1px solid rgba(245,158,11,0.4); flex-shrink: 0;
+    }
     .modal-frame { width: 100%; height: calc(100% - 54px); border: 0; background: #050814; }
 
     footer {
@@ -199,10 +225,10 @@
     <div class="toolbar">
       <div class="filters" id="filters">
         <button class="filter-btn active" data-filter="all">Tous</button>
-        <button class="filter-btn" data-filter="Noël">🎄 Noël</button>
-        <button class="filter-btn" data-filter="Arcade">⚡ Arcade</button>
-        <button class="filter-btn" data-filter="Réflexion">🧩 Réflexion</button>
-        <button class="filter-btn" data-filter="library">📚 Ma Bibliothèque</button>
+        <button class="filter-btn" data-filter="Simulation">Simulation</button>
+        <button class="filter-btn" data-filter="Clicker">Clicker</button>
+        <button class="filter-btn" data-filter="Tycoon">Tycoon</button>
+        <button class="filter-btn" data-filter="library">Ma Bibliothèque</button>
       </div>
       <input type="search" class="search" id="search" placeholder="Rechercher un jeu..." />
     </div>
@@ -212,7 +238,10 @@
 
   <dialog id="player-dialog">
     <div class="modal-head">
-      <span id="player-title" style="font-family:var(--font-display);color:var(--gold);">Jeu</span>
+      <div class="modal-title">
+        <img id="player-logo" class="modal-logo" alt="" />
+        <span id="player-title">Jeu</span>
+      </div>
       <div style="display:flex;gap:0.5rem;">
         <button class="btn btn-ghost" id="score-btn" type="button">+100 pts (test)</button>
         <button class="btn btn-ghost" id="fullscreen-btn" type="button">Plein écran</button>
@@ -229,16 +258,46 @@
 
   <script>
     const GAMES = [
-      { id: 'santa-rush', title: 'Santa Neon Rush', genre: 'Noël', version: 'v1.0', emoji: '🎅', featured: true, desc: 'Course festive en traîneau : évite les obstacles et ramasse les cadeaux.', url: 'games/santa-rush/index.html' },
-      { id: 'neon-dash', title: 'Neon Dash', genre: 'Arcade', version: 'v1.2', emoji: '⚡', featured: false, desc: 'Runner Canvas 60 FPS avec combos et sauvegarde locale.', url: 'games/neon-dash/index.html' },
-      { id: 'cyber-maze', title: 'Cyber Maze', genre: 'Réflexion', version: 'v1.0', emoji: '🧩', featured: false, desc: 'Labyrinthes givrés contre la montre.', url: 'games/cyber-maze/index.html' }
+      {
+        id: 'aurum',
+        title: 'AURUM',
+        genre: 'Simulation',
+        version: 'V.0.5',
+        logo: 'logoaurum.png',
+        status: 'EN DEV',
+        featured: true,
+        desc: 'Simulation minière tour par tour : sites, engins, équipes, raffinage, marché fluctuant, 30 niveaux et extensions en diamants.',
+        url: 'aurum.html'
+      },
+      {
+        id: 'emoji-clicker',
+        title: 'Emoji Clicker',
+        genre: 'Clicker',
+        version: 'V.0.1',
+        logo: 'logoemojiclicker.png',
+        status: 'EN DEV',
+        featured: false,
+        desc: 'Clicker solo avec 16 emojis à collectionner, prestige (+10 %/pt), 3 slots de sauvegarde et export/import JSON.',
+        url: 'Emoji Clicker — V.0.1.html'
+      },
+      {
+        id: 'world-empire-tycoon',
+        title: 'World Empire Tycoon',
+        genre: 'Tycoon',
+        version: 'v0.2',
+        logo: 'logoworldempiretycoon.jpeg',
+        status: 'EN DEV',
+        featured: false,
+        desc: 'Empire mondial mobile : 4 capitales (Paris, Tokyo, New York, Londres), 40 succès, missions avec cooldown 1h et gains hors-ligne.',
+        url: 'index_3.html'
+      }
     ];
 
-    const LIB_KEY = 'devweb_library_v1';
-    const STATS_KEY = 'devweb_game_stats_v1';
+    const LIB_KEY = 'devweb_library_v2';
+    const STATS_KEY = 'devweb_game_stats_v2';
     const SNOW_KEY = 'devweb_xmas_snow_v1';
 
-    let library = JSON.parse(localStorage.getItem(LIB_KEY) || '["santa-rush"]');
+    let library = JSON.parse(localStorage.getItem(LIB_KEY) || '["aurum","emoji-clicker","world-empire-tycoon"]');
     let stats = JSON.parse(localStorage.getItem(STATS_KEY) || '{}');
     let currentFilter = 'all';
     let searchQuery = '';
@@ -259,7 +318,10 @@
       const g = GAMES.find(x => x.id === activeGameId);
       if (!g) return;
       const best = stats[g.id]?.best || 0;
-      document.getElementById('player-title').textContent = `${g.emoji} ${g.title} — Record: ${best}`;
+      const logoEl = document.getElementById('player-logo');
+      logoEl.src = g.logo;
+      logoEl.alt = `Logo ${g.title}`;
+      document.getElementById('player-title').textContent = `${g.title} (${g.version}) — Record: ${best}`;
     }
 
     function openGameById(id) {
@@ -278,7 +340,7 @@
     function addScore(id, points) {
       if (!id || typeof points !== 'number' || Number.isNaN(points)) return;
       stats[id] = stats[id] || { plays: 0, best: 0 };
-      stats[id].best = Math.max(stats[id].best, stats[id].best + points);
+      stats[id].best = stats[id].best + points;
       saveAll();
       updateModalTitle();
       render();
@@ -288,9 +350,10 @@
       const totalPlays = Object.values(stats).reduce((a, b) => a + (b.plays || 0), 0);
       const bestScore = Math.max(0, ...Object.values(stats).map(b => b.best || 0));
       document.getElementById('stats-bar').innerHTML = `
-        <div class="stat-chip">📚 Bibliothèque : <strong>${library.length}</strong> jeux</div>
-        <div class="stat-chip">🎮 Parties jouées : <strong>${totalPlays}</strong></div>
-        <div class="stat-chip">🏆 Meilleur score : <strong>${bestScore}</strong> pts</div>
+        <div class="stat-chip">Jeux actifs : <strong>${GAMES.length}</strong></div>
+        <div class="stat-chip">Bibliothèque : <strong>${library.length}</strong> jeux</div>
+        <div class="stat-chip">Parties jouées : <strong>${totalPlays}</strong></div>
+        <div class="stat-chip">Meilleur score : <strong>${bestScore}</strong> pts</div>
       `;
     }
 
@@ -299,8 +362,8 @@
       const inLib = library.includes(hero.id);
       document.getElementById('featured').innerHTML = `
         <div>
-          <span class="pill">🎄 À la une • Édition Hiver</span>
-          <h1>${hero.emoji} ${hero.title}</h1>
+          <span class="pill">À la une • ${hero.status}</span>
+          <h1><img class="hero-logo" src="${hero.logo}" alt="Logo ${hero.title}" /> ${hero.title}</h1>
           <p>${hero.desc}</p>
           <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
             <button class="btn btn-gold" onclick="openGameById('${hero.id}')">▶ Jouer maintenant</button>
@@ -310,8 +373,9 @@
           </div>
         </div>
         <div class="featured-art">
-          <div style="font-size:3.5rem;">${hero.emoji}</div>
-          <div style="margin-top:0.5rem;">${hero.genre} • ${hero.version}</div>
+          <img src="${hero.logo}" alt="Logo ${hero.title}" />
+          <div>${hero.genre} • ${hero.version}</div>
+          <div class="featured-sub">Fichier : ${hero.url}</div>
         </div>
       `;
     }
@@ -320,8 +384,13 @@
       renderFeatured();
       renderStatsBar();
       const filtered = GAMES.filter(g => {
-        const okFilter = currentFilter === 'all' || (currentFilter === 'library' ? library.includes(g.id) : g.genre === currentFilter);
-        const okSearch = g.title.toLowerCase().includes(searchQuery) || g.desc.toLowerCase().includes(searchQuery);
+        const okFilter =
+          currentFilter === 'all' ||
+          (currentFilter === 'library' ? library.includes(g.id) : g.genre === currentFilter);
+        const okSearch =
+          g.title.toLowerCase().includes(searchQuery) ||
+          g.desc.toLowerCase().includes(searchQuery) ||
+          g.genre.toLowerCase().includes(searchQuery);
         return okFilter && okSearch;
       });
       document.getElementById('games-grid').innerHTML = filtered.map(g => {
@@ -329,9 +398,12 @@
         const inLib = library.includes(g.id);
         return `
           <article class="card">
-            <div class="thumb">${g.emoji}</div>
+            <div class="thumb"><img src="${g.logo}" alt="Logo ${g.title}" /></div>
             <div class="card-body">
-              <div class="meta"><span>${g.genre} • ${g.version}</span><span style="color:var(--green);font-weight:700;">GRATUIT</span></div>
+              <div class="meta">
+                <span>${g.genre} • ${g.version}</span>
+                <span style="color:var(--green);font-weight:700;">${g.status}</span>
+              </div>
               <h3>${g.title}</h3>
               <p>${g.desc}</p>
               <div class="card-stats"><span>Parties : ${s.plays}</span><span>Record : ${s.best}</span></div>
@@ -345,7 +417,7 @@
       }).join('') || `<p style="color:var(--muted);">Aucun jeu trouvé.</p>`;
     }
 
-    /* ── NEIGE NOËL (SYNCHRONISÉE AVEC localStorage) ── */
+    /* ── NEIGE NOËL ── */
     (function() {
       const c = document.getElementById('snow-canvas');
       const ctx = c.getContext('2d');
