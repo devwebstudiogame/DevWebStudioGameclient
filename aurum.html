@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURUM — Jeu de simulation minière dans le navigateur</title>
+<meta name="description" content="AURUM : bâtissez votre empire minier. Sites, engins, employés, raffinage, marché, 30 niveaux d'objectifs et extensions pays. Version V.0.5 en test, à récupérer sur notre page Facebook.">
+<meta property="og:title" content="AURUM — Simulation minière">
+<meta property="og:description" content="Bâtissez votre empire minier directement dans votre navigateur. V.0.5 : on cherche des testeurs ! Le jeu est disponible via notre page Facebook.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⛏️%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0e0c09;--bg2:#171410;--card:#1d1913;--line:#33291a;--gold:#e8b84a;--gold2:#b8862b;--text:#efe6d4;--dim:#a79b82;--green:#6fcf8a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:rgba(14,12,9,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;letter-spacing:.2em;color:var(--gold);font-size:1.15rem}
+nav ul{display:flex;gap:24px;list-style:none}
+nav a{color:var(--dim);font-size:.9rem}nav a.navfb{color:var(--gold);font-weight:700}nav a:hover{color:var(--gold)}
+.burger{display:none;background:none;border:1px solid var(--line);color:var(--gold);padding:6px 12px;border-radius:8px;font-size:1.1rem;cursor:pointer}
+.hero{padding:90px 0 70px;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(232,184,74,.16),transparent 65%)}
+.badge{display:inline-block;border:1px solid var(--gold2);color:var(--gold);padding:4px 14px;border-radius:99px;font-size:.78rem;letter-spacing:.08em;margin-bottom:22px}
+h1{font-size:clamp(2.6rem,8vw,5rem);letter-spacing:.14em;color:var(--gold);line-height:1.05}
+.tag{font-size:clamp(1.05rem,2.6vw,1.35rem);color:var(--dim);max-width:640px;margin:18px auto 32px}
+.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 26px;border-radius:10px;font-weight:700;border:1px solid var(--gold);cursor:pointer;transition:.2s}
+.btn.gold{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1a1306}
+.btn.gold:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,184,74,.3)}
+.btn.ghost{color:var(--gold)}.btn.ghost:hover{background:rgba(232,184,74,.1)}
+.note{margin-top:14px;font-size:.85rem;color:var(--dim)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:56px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 8px}
+.stat b{display:block;font-size:2rem;color:var(--gold)}
+.stat span{font-size:.82rem;color:var(--dim)}
+section{padding:70px 0}
+section.alt{background:var(--bg2);border-block:1px solid var(--line)}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);text-align:center;margin-bottom:10px}
+.sub{text-align:center;color:var(--dim);max-width:600px;margin:0 auto 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;transition:.25s}
+.card:hover{border-color:var(--gold2);transform:translateY(-4px)}
+.card .ic{font-size:2rem;margin-bottom:10px}
+.card h3{color:var(--gold);margin-bottom:6px;font-size:1.1rem}
+.card p{color:var(--dim);font-size:.93rem}
+.tagline{display:inline-block;margin-top:12px;font-size:.78rem;color:var(--green)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;counter-reset:s}
+.step{position:relative;padding:22px 20px 20px;background:var(--card);border:1px solid var(--line);border-radius:14px;counter-increment:s}
+.step::before{content:counter(s);position:absolute;top:-14px;left:18px;background:var(--gold);color:#1a1306;font-weight:800;width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+.step h3{margin-bottom:4px}.step p{color:var(--dim);font-size:.9rem}
+.test{text-align:center;background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--gold2);border-radius:18px;padding:44px 24px}
+.test p{max-width:640px;margin:0 auto 14px;color:var(--dim)}
+.test ul{list-style:none;display:inline-block;text-align:left;margin:8px 0 26px}
+.test li::before{content:"✔ ";color:var(--green)}
+footer{padding:34px 0;text-align:center;color:var(--dim);font-size:.85rem;border-top:1px solid var(--line)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:720px){
+ .burger{display:block}
+ nav ul{display:none;position:absolute;top:60px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line)}
+ nav ul.open{display:flex}
+ nav li a{display:block;padding:14px 20px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .hero{padding:60px 0 50px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap nav">
+  <a href="#top" class="logo">⛏ AURUM</a>
+  <nav>
+   <button class="burger" id="burger" aria-label="Menu">☰</button>
+   <ul id="menu">
+    <li><a href="#jeu">Le jeu</a></li>
+    <li><a href="#boucle">Comment jouer</a></li>
+    <li><a href="#extensions">Extensions</a></li>
+    <li><a class="navfb" data-fb href="#">📘 Obtenir le jeu</a></li>
+   </ul>
+  </nav>
+ </div>
+</header>
+
+<main id="top">
+ <div class="hero"><div class="wrap">
+  <span class="badge">V.0.5 — PHASE DE TEST</span>
+  <h1>AURUM</h1>
+  <p class="tag">Bâtissez votre empire minier. Achetez un site, recrutez, extrayez, raffinez et revendez votre or — directement dans votre navigateur.</p>
+  <div class="btns">
+   <a class="btn gold" data-fb href="#">📘 Obtenir le jeu sur Facebook</a>
+   <a class="btn ghost" href="#tester">Devenir testeur</a>
+  </div>
+  <p class="note">Le jeu est distribué via notre page Facebook.</p>
+  <div class="stats">
+   <div class="stat"><b data-count="30">0</b><span>niveaux d'objectifs</span></div>
+   <div class="stat"><b data-count="9">0</b><span>sites miniers</span></div>
+   <div class="stat"><b data-count="3">0</b><span>extensions pays</span></div>
+   <div class="stat"><b>100&nbsp;%</b><span>dans le navigateur</span></div>
+  </div>
+ </div></div>
+
+ <section id="jeu"><div class="wrap">
+  <h2 class="reveal">Un vrai jeu de gestion minière</h2>
+  <p class="sub reveal">Chaque décision compte : un mauvais calcul de salaires, une panne au mauvais moment, et c'est la faillite.</p>
+  <div class="grid">
+   <div class="card reveal"><div class="ic">⛰️</div><h3>Sites miniers</h3><p>Achetez ou louez votre site. Chacun a sa teneur en or, sa profondeur et ses filons à découvrir. Attention à l'épuisement du gisement.</p></div>
+   <div class="card reveal"><div class="ic">🚜</div><h3>Engins &amp; employés</h3><p>Perforateurs, excavatrices, foreuses… et des mineurs, mécaniciens, géologues. Le moral, les pannes et la météo font la différence.</p></div>
+   <div class="card reveal"><div class="ic">⚗️</div><h3>Raffinage &amp; fonderie</h3><p>Transformez le minerai en or, puis en lingots. Rendement, capacité du jour et frais de fonderie à optimiser.</p></div>
+   <div class="card reveal"><div class="ic">📈</div><h3>Un marché vivant</h3><p>Les cours montent et descendent. Vendre en gros fait baisser les prix : à vous de choisir le bon moment.</p></div>
+   <div class="card reveal"><div class="ic">🔬</div><h3>Recherches</h3><p>Améliorez l'extraction, le rendement et la fiabilité de votre matériel au fil des jours.</p></div>
+   <div class="card reveal"><div class="ic">🎯</div><h3>Objectifs &amp; niveaux</h3><p>30 niveaux, 10 objectifs par niveau. Chaque palier débloque de nouveaux sites, engins, recherches et employés.</p></div>
+  </div>
+ </div></section>
+
+ <section id="boucle" class="alt"><div class="wrap">
+  <h2 class="reveal">Comment jouer</h2>
+  <p class="sub reveal">Une boucle simple à prendre en main, difficile à maîtriser.</p>
+  <div class="steps">
+   <div class="step reveal"><h3>Explorez</h3><p>Choisissez et acquérez votre premier site minier.</p></div>
+   <div class="step reveal"><h3>Équipez</h3><p>Achetez ou louez des engins, recrutez vos mineurs.</p></div>
+   <div class="step reveal"><h3>Produisez</h3><p>Passez les jours, extrayez, raffinez, fondez vos lingots.</p></div>
+   <div class="step reveal"><h3>Prospérez</h3><p>Vendez au bon moment, accomplissez vos objectifs, montez de niveau.</p></div>
+  </div>
+ </div></section>
+
+ <section id="extensions"><div class="wrap">
+  <h2 class="reveal">💎 Diamants &amp; extensions</h2>
+  <p class="sub reveal">Les objectifs rapportent des diamants, conservés même après une faillite. Dépensez-les dans la boutique d'extensions.</p>
+  <div class="grid">
+   <div class="card reveal"><div class="ic">🦘</div><h3>Australie</h3><p>Immenses fosses à ciel ouvert : très gros volumes, teneur plus faible. Le paradis des gros engins.</p><span class="tagline">Camion benne géant inclus</span></div>
+   <div class="card reveal"><div class="ic">🌍</div><h3>Afrique du Sud</h3><p>Mines ultra-profondes à forte teneur, mais le matériel souffre : pannes plus fréquentes.</p><span class="tagline">Géologue expert inclus</span></div>
+   <div class="card reveal"><div class="ic">🍁</div><h3>Canada (Klondike)</h3><p>Filons riches, hivers rudes : les intempéries ralentissent souvent la production.</p><span class="tagline">Ruée vers l'or</span></div>
+   <div class="card reveal"><div class="ic">⚡</div><h3>Exclusivités</h3><p>Foreuse laser, chef de fosse d'élite… Des engins et des employés uniques à débloquer.</p><span class="tagline">D'autres pays à venir</span></div>
+  </div>
+ </div></section>
+
+ <section id="tester" class="alt"><div class="wrap">
+  <div class="test reveal">
+   <h2>🧪 On cherche des testeurs !</h2>
+   <p>Je n'ai pas ouvert les tests dès la V.0.1 : il n'y avait pas assez de contenu pour vous faire perdre votre temps. Avec la V.0.5, le jeu a de quoi vous occuper sérieusement.</p>
+   <p>📘 <strong>Le jeu n'est pas jouable directement sur ce site :</strong> il se récupère sur notre page Facebook. Rejoignez-la pour l'obtenir et me faire vos retours par message ou en commentaire.</p>
+   <p><strong>Ce que j'attends de vous :</strong></p>
+   <ul>
+    <li>jouer quelques parties</li>
+    <li>signaler les bugs, même les petits</li>
+    <li>dire si le rythme et l'équilibrage vous semblent justes</li>
+    <li>proposer des idées pour la suite</li>
+   </ul>
+   <div class="btns">
+    <a class="btn gold" data-fb href="#">📘 Rejoindre la page Facebook</a>
+   </div>
+  </div>
+ </div></section>
+</main>
+
+<footer><div class="wrap">AURUM — V.0.5 (version de test) · © <span id="year"></span> DevWeb Studio Game · <a data-fb href="#" style="color:var(--gold)">Facebook</a></div></footer>
+
+<script>
+const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61589581240933";
+document.querySelectorAll('[data-fb]').forEach(a => { a.href = FACEBOOK_URL; a.target = '_blank'; a.rel = 'noopener'; });
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const menu = document.getElementById('menu');
+document.getElementById('burger').addEventListener('click', () => menu.classList.toggle('open'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+document.querySelectorAll('[data-count]').forEach(el => {
+  const target = +el.dataset.count; let n = 0;
+  const t = setInterval(() => { n++; el.textContent = n; if (n >= target) clearInterval(t); }, 900 / target);
+});
+</script>
+</body>
+</html>
