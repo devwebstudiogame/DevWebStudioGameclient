@@ -78,6 +78,8 @@
     .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
     .btn-gold { background: var(--gold); color: var(--bg); }
     .btn-gold:hover { filter: brightness(1.08); }
+    .btn-play { background: var(--green); color: #051109; }
+    .btn-play:hover { filter: brightness(1.08); }
     .btn-locked {
       background: rgba(255,255,255,0.05);
       border-color: rgba(255,255,255,0.14);
@@ -105,7 +107,7 @@
     }
     .pill {
       display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.72rem;
-      font-weight: 700; text-transform: uppercase; background: rgba(245,158,11,0.18); color: var(--gold); margin-bottom: 0.9rem;
+      font-weight: 700; text-transform: uppercase; background: rgba(34,197,94,0.18); color: var(--green); margin-bottom: 0.9rem;
     }
     .featured h1 {
       font-family: var(--font-display); font-size: clamp(1.5rem, 3.2vw, 2.3rem); margin-bottom: 0.7rem;
@@ -172,11 +174,20 @@
     .meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
     .card h3 { font-family: var(--font-display); font-size: 1rem; }
     .card p { color: var(--muted); font-size: 0.87rem; flex: 1; line-height: 1.45; }
-    .soon-tag {
-      font-size: 0.78rem; color: var(--gold); font-weight: 600;
+    .status-tag {
+      font-size: 0.78rem; font-weight: 600;
       padding: 0.35rem 0.65rem; border-radius: 8px;
-      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.28);
       text-align: center;
+    }
+    .status-tag.playtest {
+      color: var(--green);
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.32);
+    }
+    .status-tag.soon {
+      color: var(--gold);
+      background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.28);
     }
     .card-actions { display: flex; gap: 0.5rem; }
 
@@ -235,7 +246,7 @@
     <div class="nav-actions">
       <a href="index.html" class="btn btn-ghost">← Accueil</a>
       <a href="portfolio.html" class="btn btn-ghost">Portfolio</a>
-      <a href="https://www.facebook.com/profile.php?id=61589581240933&locale=fr_FR" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Facebook</a>
+      <a href="https://www.facebook.com/profile.php?id=61589581240933" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Facebook</a>
       <button type="button" class="snow-toggle" id="snow-toggle" title="Activer/désactiver la neige">❄️ Neige</button>
     </div>
   </nav>
@@ -271,22 +282,24 @@
       </p>
       <a
         class="social-link"
-        href="https://www.facebook.com/profile.php?id=61589581240933&locale=fr_FR"
+        id="modal-facebook-link"
+        href="https://www.facebook.com/profile.php?id=61589581240933"
         target="_blank"
         rel="noopener noreferrer"
       >
-        Suivre sur Facebook
+        Voir la publication sur Facebook
       </a>
     </div>
   </dialog>
 
   <footer>
     <div>DevWeb Studio Game — Suivi de développement 🎄</div>
-    <div>Sorties à venir — Bientôt dispo</div>
+    <div>AURUM en test • Autres jeux : Bientôt dispo</div>
   </footer>
 
   <script>
-    const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61589581240933&locale=fr_FR';
+    const FACEBOOK_PAGE_URL = 'https://www.facebook.com/profile.php?id=61589581240933';
+    const AURUM_FACEBOOK_POST_URL = FACEBOOK_PAGE_URL; // Remplace par l'URL exacte de la publication dédiée aux testeurs
 
     const GAMES = [
       {
@@ -295,10 +308,12 @@
         genre: 'Simulation',
         version: 'V.0.5',
         logo: 'logoaurum.png',
-        status: 'Bientôt dispo',
+        status: 'Testeurs recherchés',
+        unlocked: true,
         featured: true,
         desc: 'Simulation minière tour par tour : sites, engins, équipes, raffinage, marché fluctuant, 30 niveaux et extensions en diamants.',
-        targetUrl: 'aurum.html'
+        targetUrl: 'aurum.html',
+        facebookPostUrl: AURUM_FACEBOOK_POST_URL
       },
       {
         id: 'emoji-clicker',
@@ -307,9 +322,11 @@
         version: 'V.0.1',
         logo: 'logoemojiclicker.png',
         status: 'Bientôt dispo',
+        unlocked: false,
         featured: false,
         desc: 'Clicker solo avec 16 emojis à collectionner, prestige (+10 %/pt), 3 slots de sauvegarde et export/import JSON.',
-        targetUrl: 'Emoji Clicker — V.0.1.html'
+        targetUrl: 'Emoji Clicker — V.0.1.html',
+        facebookPostUrl: FACEBOOK_PAGE_URL
       },
       {
         id: 'world-empire-tycoon',
@@ -318,9 +335,11 @@
         version: 'v0.2',
         logo: 'logoworldempiretycoon.jpeg',
         status: 'Bientôt dispo',
+        unlocked: false,
         featured: false,
         desc: 'Empire mondial mobile : 4 capitales (Paris, Tokyo, New York, Londres), 40 succès, missions avec cooldown 1h et gains hors-ligne.',
-        targetUrl: 'index_3.html'
+        targetUrl: 'index_3.html',
+        facebookPostUrl: FACEBOOK_PAGE_URL
       }
     ];
 
@@ -340,15 +359,19 @@
       document.getElementById('modal-message').innerHTML =
         `<strong>Développement en cours</strong> pour <strong>${game.title}</strong> (${game.version}). ` +
         `Le bouton renverra vers <code>${game.targetUrl}</code> dès la sortie officielle. ` +
-        `Suivez-nous sur les réseaux pour rester informé : <a href="${FACEBOOK_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline;">Facebook</a>.`;
+        `Suivez-nous sur les réseaux pour rester informé : <a href="${game.facebookPostUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline;">Facebook</a>.`;
+      const fbLink = document.getElementById('modal-facebook-link');
+      fbLink.href = game.facebookPostUrl;
+      fbLink.textContent = 'Suivre sur Facebook';
       dialog.showModal();
     }
 
     function renderStatsBar() {
+      const openTests = GAMES.filter(g => g.unlocked).length;
       document.getElementById('stats-bar').innerHTML = `
         <div class="stat-chip">Projets suivis : <strong>${GAMES.length}</strong></div>
-        <div class="stat-chip">État : <strong>Développement en cours</strong></div>
-        <div class="stat-chip">Disponibilité : <strong>Bientôt dispo</strong></div>
+        <div class="stat-chip">Accès testeurs : <strong>${openTests}</strong></div>
+        <div class="stat-chip">Autres jeux : <strong>Bientôt dispo</strong></div>
       `;
     }
 
@@ -360,14 +383,8 @@
           <h1><img class="hero-logo" src="${hero.logo}" alt="Logo ${hero.title}" /> ${hero.title}</h1>
           <p>${hero.desc}</p>
           <div style="display:flex;gap:0.7rem;flex-wrap:wrap;align-items:center;">
-            <button
-              type="button"
-              class="btn btn-locked"
-              data-game-url="${hero.targetUrl}"
-              aria-disabled="true"
-              onclick="openDevPopup('${hero.id}')"
-            >🔒 Accéder au jeu (Bientôt dispo)</button>
-            <a href="${FACEBOOK_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Suivre sur Facebook</a>
+            <a href="${hero.targetUrl}" class="btn btn-play">▶ Tester AURUM (1er avis)</a>
+            <a href="${hero.facebookPostUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Publication testeurs Facebook</a>
           </div>
         </div>
         <div class="featured-art">
@@ -395,20 +412,25 @@
           <div class="card-body">
             <div class="meta">
               <span>${g.genre} • ${g.version}</span>
-              <span style="color:var(--gold);font-weight:700;">${g.status}</span>
+              <span style="color:${g.unlocked ? 'var(--green)' : 'var(--gold)'};font-weight:700;">${g.status}</span>
             </div>
             <h3>${g.title}</h3>
             <p>${g.desc}</p>
-            <div class="soon-tag">Bientôt dispo</div>
-            <div class="card-actions">
-              <button
-                type="button"
-                class="btn btn-locked"
-                style="flex:1"
-                data-game-url="${g.targetUrl}"
-                aria-disabled="true"
-                onclick="openDevPopup('${g.id}')"
-              >🔒 Bientôt dispo</button>
+            <div class="status-tag ${g.unlocked ? 'playtest' : 'soon'}">${g.status}</div>
+            <div class="card-actions" style="flex-direction:column;">
+              ${
+                g.unlocked
+                  ? `<a href="${g.targetUrl}" class="btn btn-play" style="flex:1">▶ Tester le jeu</a>
+                     <a href="${g.facebookPostUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="flex:1">Publication Facebook</a>`
+                  : `<button
+                      type="button"
+                      class="btn btn-locked"
+                      style="flex:1"
+                      data-game-url="${g.targetUrl}"
+                      aria-disabled="true"
+                      onclick="openDevPopup('${g.id}')"
+                    >🔒 Bientôt dispo</button>`
+              }
             </div>
           </div>
         </article>
