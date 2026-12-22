@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio — Projets web de démonstration</title>
+  <title>Portfolio — Projets web de démonstration (Édition Noël)</title>
   <meta name="description" content="Sélection de trois sites web fictifs conçus et codés à la main : technologie, tatouage et développement de jeux." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -33,12 +33,37 @@
       overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
-    ::selection { background: var(--cyan); color: var(--bg); }
+    ::selection { background: var(--gold); color: var(--bg); }
+
+    /* ── THÈME NOËL ── */
+    .xmas-lights {
+      position: fixed; top: 64px; left: 0; right: 0; z-index: 90;
+      display: flex; justify-content: space-around; padding: 0 2vw;
+      pointer-events: none;
+    }
+    .xmas-bulb {
+      width: 9px; height: 13px; border-radius: 50%;
+      position: relative; top: -4px;
+      animation: bulbPulse 2.2s infinite ease-in-out;
+    }
+    .xmas-bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+    .xmas-bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 0 10px #22c55e; animation-delay: .4s; }
+    .xmas-bulb:nth-child(4n+3) { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; animation-delay: .8s; }
+    .xmas-bulb:nth-child(4n)   { background: #00E5FF; box-shadow: 0 0 10px #00E5FF; animation-delay: 1.2s; }
+    @keyframes bulbPulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.95); }
+      50%      { opacity: 1;    transform: scale(1.12); }
+    }
+    #snow-canvas {
+      position: fixed; inset: 0; z-index: 80;
+      pointer-events: none; opacity: 0.55;
+    }
+    body.no-snow #snow-canvas, body.no-snow .xmas-lights { display: none; }
 
     /* ── SCROLLBAR ── */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg2); }
-    ::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
 
     /* ── NAVBAR ── */
     nav {
@@ -46,9 +71,9 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 5vw;
       height: 64px;
-      background: rgba(10,11,20,0.85);
+      background: rgba(10,11,20,0.88);
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(0,229,255,0.08);
+      border-bottom: 1px solid rgba(245,158,11,0.22);
     }
     .nav-logo {
       font-family: var(--font-display);
@@ -58,16 +83,40 @@
       color: var(--cyan);
     }
     .nav-logo span { color: var(--violet); }
-    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links { display: flex; gap: 1.3rem; align-items: center; list-style: none; }
     .nav-links a {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 500;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       color: var(--muted);
       transition: color 0.2s;
+      white-space: nowrap;
     }
     .nav-links a:hover { color: var(--cyan); }
+    .nav-cta {
+      padding: 0.42rem 0.9rem;
+      background: transparent;
+      border: 1px solid var(--cyan);
+      border-radius: 6px;
+      color: var(--cyan) !important;
+      font-size: 0.78rem !important;
+      font-weight: 600 !important;
+      transition: background 0.2s, color 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--cyan); color: var(--bg) !important; }
+    .nav-games {
+      border-color: var(--gold) !important;
+      color: var(--gold) !important;
+      background: rgba(245,158,11,0.08) !important;
+    }
+    .nav-games:hover { background: var(--gold) !important; color: var(--bg) !important; }
+    .snow-toggle {
+      padding: 0.35rem 0.65rem; border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: var(--bg3); color: var(--white);
+      font-size: 0.78rem; cursor: pointer;
+    }
 
     .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
     .hamburger span { display: block; width: 24px; height: 2px; background: var(--cyan); transition: all 0.3s; border-radius: 2px; }
@@ -81,14 +130,14 @@
       min-height: 92vh;
       display: flex; align-items: center; justify-content: center;
       text-align: center;
-      padding: 120px 5vw 60px;
+      padding: 128px 5vw 60px;
       overflow: hidden;
     }
     .hero-glow {
       position: absolute;
-      width: 620px; height: 620px;
+      width: 640px; height: 640px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(139,92,246,0.22) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(245,158,11,0.14) 0%, rgba(139,92,246,0.18) 45%, transparent 72%);
       top: 50%; left: 50%; transform: translate(-50%,-50%);
       pointer-events: none;
     }
@@ -96,14 +145,14 @@
     .hero-badge {
       display: inline-block;
       padding: 0.35rem 1rem;
-      border: 1px solid rgba(0,229,255,0.3);
+      border: 1px solid rgba(245,158,11,0.45);
       border-radius: 100px;
       font-size: 0.75rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: var(--cyan);
+      color: var(--gold);
       margin-bottom: 1.8rem;
-      background: rgba(0,229,255,0.05);
+      background: rgba(245,158,11,0.08);
     }
     .hero-title {
       font-family: var(--font-display);
@@ -131,7 +180,7 @@
       margin: 0 auto;
       background: var(--bg3);
       border: 1px solid rgba(255,255,255,0.08);
-      border-left: 3px solid var(--cyan);
+      border-left: 3px solid var(--gold);
       border-radius: var(--radius);
       padding: 1.1rem 1.4rem;
     }
@@ -139,8 +188,8 @@
       flex: none; margin-top: 2px;
       width: 20px; height: 20px;
       border-radius: 50%;
-      border: 1px solid var(--cyan);
-      color: var(--cyan);
+      border: 1px solid var(--gold);
+      color: var(--gold);
       font-family: var(--font-display);
       font-size: 0.7rem;
       display: flex; align-items: center; justify-content: center;
@@ -149,7 +198,7 @@
     .disclaimer strong { color: var(--white); font-weight: 600; }
 
     /* ── SECTIONS ── */
-    section { padding: 90px 5vw; }
+    section { position: relative; z-index: 2; padding: 90px 5vw; }
     .section-eyebrow {
       font-size: 0.72rem;
       font-weight: 600;
@@ -209,13 +258,7 @@
       background: var(--accent-color, var(--cyan));
       color: var(--bg);
     }
-    .project-name {
-      font-family: var(--font-display);
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      margin-bottom: 0.3rem;
-    }
+    .project-name { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem; }
     .project-tag { font-size: 0.9rem; color: var(--muted); }
     .swatches { display: flex; gap: 6px; flex: none; padding-top: 4px; }
     .swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); }
@@ -259,6 +302,7 @@
     .preview-frame iframe { width: 200%; height: 200%; border: 0; transform: scale(0.5); transform-origin: top left; display: block; }
 
     .cta-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .cta-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: center; }
     .btn {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 0.75rem 1.6rem;
@@ -271,10 +315,13 @@
     }
     .btn-primary { background: var(--accent-color, var(--cyan)); color: var(--bg); }
     .btn-primary:hover { background: transparent; border-color: var(--accent-color, var(--cyan)); color: var(--accent-color, var(--cyan)); transform: translateY(-2px); }
+    .btn-gold { background: var(--gold); color: var(--bg); }
+    .btn-gold:hover { background: transparent; border-color: var(--gold); color: var(--gold); }
     .file-path { font-family: 'Courier New', monospace; font-size: 0.78rem; color: var(--muted); }
 
     /* ── FOOTER ── */
     footer {
+      position: relative; z-index: 2;
       display: flex; align-items: center; justify-content: space-between;
       padding: 2.4rem 5vw;
       border-top: 1px solid rgba(255,255,255,0.06);
@@ -285,7 +332,7 @@
     .footer-copy { font-size: 0.78rem; color: var(--muted); max-width: 46ch; }
 
     /* ── RESPONSIVE ── */
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
       .nav-links { display: none; flex-direction: column; position: fixed; top: 64px; left: 0; right: 0; background: rgba(10,11,20,0.97); padding: 2rem; gap: 1.5rem; border-bottom: 1px solid rgba(0,229,255,0.1); }
       .nav-links.open { display: flex; }
       .hamburger { display: flex; }
@@ -293,22 +340,33 @@
       .facts { grid-template-columns: 1fr; }
     }
 
-    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
+      #snow-canvas { display: none; }
     }
   </style>
 </head>
 <body>
 
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+<div class="xmas-lights" aria-hidden="true">
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+  <span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span>
+</div>
+
 <!-- NAV -->
 <nav id="navbar">
-  <div class="nav-logo">Port<span>folio</span></div>
+  <div class="nav-logo">Port<span>folio</span> 🎄</div>
   <ul class="nav-links" id="nav-links">
+    <li><a href="index.html">Accueil</a></li>
     <li><a href="#nexcore">NexCore</a></li>
     <li><a href="#tattoo">Tattoo Shop</a></li>
     <li><a href="#devweb">DevWeb Game</a></li>
+    <li><a href="mygame.html" class="nav-cta nav-games">🎮 Mes jeux</a></li>
+    <li><button type="button" class="snow-toggle" id="snow-toggle" title="Activer/désactiver la neige">❄️ Neige</button></li>
   </ul>
   <div class="hamburger" id="hamburger" onclick="document.getElementById('nav-links').classList.toggle('open'); this.classList.toggle('open')">
     <span></span><span></span><span></span>
@@ -319,7 +377,7 @@
 <section id="hero">
   <div class="hero-glow"></div>
   <div class="hero-content">
-    <p class="hero-badge">Portfolio — développement web</p>
+    <p class="hero-badge">🎄 Édition d'hiver • Portfolio — développement web</p>
     <h1 class="hero-title">Trois sites, <span class="accent-cyan">trois</span> <span class="accent-violet">univers</span> imaginés.</h1>
     <p class="hero-sub">Une sélection de projets de démonstration conçus et codés à la main pour explorer différentes identités visuelles&nbsp;: technologie, artisanat et jeu vidéo.</p>
 
@@ -366,7 +424,9 @@
         </div>
 
         <div class="cta-row">
-          <a class="btn btn-primary" href="nexcore-systems.html" target="_blank" rel="noopener">Voir le site en plein écran →</a>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="nexcore-systems.html" target="_blank" rel="noopener">Voir le site en plein écran →</a>
+          </div>
           <span class="file-path">nexcore-systems.html</span>
         </div>
       </div>
@@ -401,7 +461,9 @@
         </div>
 
         <div class="cta-row">
-          <a class="btn btn-primary" href="tattoo.html" target="_blank" rel="noopener">Voir le site en plein écran →</a>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="tattoo.html" target="_blank" rel="noopener">Voir le site en plein écran →</a>
+          </div>
           <span class="file-path">tattoo.html</span>
         </div>
       </div>
@@ -432,12 +494,15 @@
 
         <div class="preview-frame">
           <div class="browser-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-          <iframe src="monsite.html" title="Aperçu du site DevWeb Studio Game" loading="lazy"></iframe>
+          <iframe src="index_2.html" title="Aperçu du site DevWeb Studio Game" loading="lazy"></iframe>
         </div>
 
         <div class="cta-row">
-          <a class="btn btn-primary" href="monsite.html" target="_blank" rel="noopener">Voir le site en plein écran →</a>
-          <span class="file-path">monsite.html</span>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="index_2.html" target="_blank" rel="noopener">Voir le site en plein écran →</a>
+            <a class="btn btn-gold" href="mygame.html">🎮 Mes jeux</a>
+          </div>
+          <span class="file-path">index_2.html • mygame.html</span>
         </div>
       </div>
     </article>
@@ -447,9 +512,50 @@
 
 <!-- FOOTER -->
 <footer>
-  <div class="footer-logo">Port<span>folio</span></div>
+  <div class="footer-logo">Port<span>folio</span> 🎄</div>
   <div class="footer-copy">Projets de démonstration à but fictif — édition 2026.</div>
 </footer>
 
+<script>
+/* ── NEIGE NOËL (SYNCHRONISÉE AVEC mygame.html) ── */
+(function() {
+  const SNOW_KEY = 'devweb_xmas_snow_v1';
+  const c = document.getElementById('snow-canvas');
+  const ctx = c.getContext('2d');
+  const toggle = document.getElementById('snow-toggle');
+  let flakes = [];
+
+  if (localStorage.getItem(SNOW_KEY) === 'off') {
+    document.body.classList.add('no-snow');
+    toggle.textContent = '❄️ Off';
+  }
+
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  function seed() {
+    flakes = Array.from({ length: 55 }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height,
+      r: 1.2 + Math.random() * 2.4, vy: 0.6 + Math.random() * 1.1, vx: -0.3 + Math.random() * 0.6
+    }));
+  }
+  function step() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = 'rgba(240,244,255,0.85)';
+    for (const f of flakes) {
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      f.y += f.vy; f.x += f.vx;
+      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
+    }
+    requestAnimationFrame(step);
+  }
+  resize(); seed(); step();
+  addEventListener('resize', () => { resize(); seed(); });
+
+  toggle.addEventListener('click', () => {
+    const disabled = document.body.classList.toggle('no-snow');
+    localStorage.setItem(SNOW_KEY, disabled ? 'off' : 'on');
+    toggle.textContent = disabled ? '❄️ Off' : '❄️ Neige';
+  });
+})();
+</script>
 </body>
 </html>
