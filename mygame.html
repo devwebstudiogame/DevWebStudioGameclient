@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mes Jeux – DevWeb Studio Game (Édition Noël)</title>
+  <title>Développement des Jeux – DevWeb Studio Game (Édition Noël)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -78,9 +78,16 @@
     .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
     .btn-gold { background: var(--gold); color: var(--bg); }
     .btn-gold:hover { filter: brightness(1.08); }
-    .btn-cyan { background: var(--cyan); color: var(--bg); }
-    .btn-cyan:hover { filter: brightness(1.08); }
-    .btn-saved { border-color: var(--green); color: var(--green); background: rgba(34,197,94,0.12); }
+    .btn-locked {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.14);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+    .btn-locked:hover {
+      border-color: rgba(245,158,11,0.45);
+      color: var(--gold);
+    }
     .snow-toggle {
       padding: 0.42rem 0.7rem; border-radius: 8px;
       border: 1px solid rgba(255,255,255,0.16);
@@ -161,30 +168,45 @@
       border-radius: 12px; object-fit: cover;
       border: 1px solid rgba(255,255,255,0.12);
     }
-    .card-body { padding: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
+    .card-body { padding: 1.2rem; display: flex; flex-direction: column; gap: 0.65rem; flex: 1; }
     .meta { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
     .card h3 { font-family: var(--font-display); font-size: 1rem; }
     .card p { color: var(--muted); font-size: 0.87rem; flex: 1; line-height: 1.45; }
-    .card-stats { font-size: 0.78rem; color: var(--cyan); display: flex; justify-content: space-between; }
+    .soon-tag {
+      font-size: 0.78rem; color: var(--gold); font-weight: 600;
+      padding: 0.35rem 0.65rem; border-radius: 8px;
+      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.28);
+      text-align: center;
+    }
     .card-actions { display: flex; gap: 0.5rem; }
 
-    /* ── LECTEUR MODAL ── */
+    /* ── POP-UP DÉVELOPPEMENT ── */
     dialog {
-      margin: auto; width: min(960px, 94vw); height: min(76vh, 680px);
-      background: var(--bg2); color: var(--white); border: 1px solid rgba(245,158,11,0.4);
+      margin: auto; width: min(480px, 92vw);
+      background: var(--bg2); color: var(--white); border: 1px solid rgba(245,158,11,0.45);
       border-radius: 16px; padding: 0; overflow: hidden;
     }
     dialog::backdrop { background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.2rem; background: var(--bg3); }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.9rem 1.2rem; background: var(--bg3); border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
     .modal-title {
       display: flex; align-items: center; gap: 0.6rem;
       font-family: var(--font-display); color: var(--gold); font-size: 0.92rem;
     }
     .modal-logo {
-      width: 28px; height: 28px; border-radius: 6px; object-fit: cover;
+      width: 30px; height: 30px; border-radius: 6px; object-fit: cover;
       border: 1px solid rgba(245,158,11,0.4); flex-shrink: 0;
     }
-    .modal-frame { width: 100%; height: calc(100% - 54px); border: 0; background: #050814; }
+    .modal-body { padding: 1.4rem 1.2rem; display: flex; flex-direction: column; gap: 1rem; line-height: 1.55; }
+    .modal-body p { color: var(--muted); font-size: 0.92rem; }
+    .social-link {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0.7rem 1rem; border-radius: 10px; font-weight: 600; font-size: 0.88rem;
+      background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.4); color: var(--gold);
+    }
+    .social-link:hover { background: var(--gold); color: var(--bg); }
 
     footer {
       position: relative; z-index: 2;
@@ -213,7 +235,7 @@
     <div class="nav-actions">
       <a href="index.html" class="btn btn-ghost">← Accueil</a>
       <a href="portfolio.html" class="btn btn-ghost">Portfolio</a>
-      <a href="index.html#contact" class="btn btn-gold">Commander un jeu</a>
+      <a href="https://www.facebook.com/profile.php?id=61589581240933&locale=fr_FR" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Facebook</a>
       <button type="button" class="snow-toggle" id="snow-toggle" title="Activer/désactiver la neige">❄️ Neige</button>
     </div>
   </nav>
@@ -228,35 +250,44 @@
         <button class="filter-btn" data-filter="Simulation">Simulation</button>
         <button class="filter-btn" data-filter="Clicker">Clicker</button>
         <button class="filter-btn" data-filter="Tycoon">Tycoon</button>
-        <button class="filter-btn" data-filter="library">Ma Bibliothèque</button>
       </div>
-      <input type="search" class="search" id="search" placeholder="Rechercher un jeu..." />
+      <input type="search" class="search" id="search" placeholder="Rechercher un projet..." />
     </div>
 
     <div class="grid" id="games-grid"></div>
   </main>
 
-  <dialog id="player-dialog">
+  <dialog id="dev-dialog">
     <div class="modal-head">
       <div class="modal-title">
-        <img id="player-logo" class="modal-logo" alt="" />
-        <span id="player-title">Jeu</span>
+        <img id="modal-logo" class="modal-logo" alt="" />
+        <span id="modal-title">Développement en cours</span>
       </div>
-      <div style="display:flex;gap:0.5rem;">
-        <button class="btn btn-ghost" id="score-btn" type="button">+100 pts (test)</button>
-        <button class="btn btn-ghost" id="fullscreen-btn" type="button">Plein écran</button>
-        <button class="btn btn-ghost" id="close-modal" type="button">✕ Fermer</button>
-      </div>
+      <button class="btn btn-ghost" id="close-modal" type="button">✕ Fermer</button>
     </div>
-    <iframe class="modal-frame" id="player-frame" allowfullscreen></iframe>
+    <div class="modal-body">
+      <p id="modal-message">
+        Développement en cours — suivez-nous sur les réseaux pour rester informé.
+      </p>
+      <a
+        class="social-link"
+        href="https://www.facebook.com/profile.php?id=61589581240933&locale=fr_FR"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Suivre sur Facebook
+      </a>
+    </div>
   </dialog>
 
   <footer>
-    <div>DevWeb Studio Game — Launcher HTML5 🎄</div>
-    <div>Records &amp; bibliothèque sauvegardés en local</div>
+    <div>DevWeb Studio Game — Suivi de développement 🎄</div>
+    <div>Sorties à venir — Bientôt dispo</div>
   </footer>
 
   <script>
+    const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61589581240933&locale=fr_FR';
+
     const GAMES = [
       {
         id: 'aurum',
@@ -264,10 +295,10 @@
         genre: 'Simulation',
         version: 'V.0.5',
         logo: 'logoaurum.png',
-        status: 'EN DEV',
+        status: 'Bientôt dispo',
         featured: true,
         desc: 'Simulation minière tour par tour : sites, engins, équipes, raffinage, marché fluctuant, 30 niveaux et extensions en diamants.',
-        url: 'aurum.html'
+        targetUrl: 'aurum.html'
       },
       {
         id: 'emoji-clicker',
@@ -275,10 +306,10 @@
         genre: 'Clicker',
         version: 'V.0.1',
         logo: 'logoemojiclicker.png',
-        status: 'EN DEV',
+        status: 'Bientôt dispo',
         featured: false,
         desc: 'Clicker solo avec 16 emojis à collectionner, prestige (+10 %/pt), 3 slots de sauvegarde et export/import JSON.',
-        url: 'Emoji Clicker — V.0.1.html'
+        targetUrl: 'Emoji Clicker — V.0.1.html'
       },
       {
         id: 'world-empire-tycoon',
@@ -286,96 +317,63 @@
         genre: 'Tycoon',
         version: 'v0.2',
         logo: 'logoworldempiretycoon.jpeg',
-        status: 'EN DEV',
+        status: 'Bientôt dispo',
         featured: false,
         desc: 'Empire mondial mobile : 4 capitales (Paris, Tokyo, New York, Londres), 40 succès, missions avec cooldown 1h et gains hors-ligne.',
-        url: 'index_3.html'
+        targetUrl: 'index_3.html'
       }
     ];
 
-    const LIB_KEY = 'devweb_library_v2';
-    const STATS_KEY = 'devweb_game_stats_v2';
     const SNOW_KEY = 'devweb_xmas_snow_v1';
-
-    let library = JSON.parse(localStorage.getItem(LIB_KEY) || '["aurum","emoji-clicker","world-empire-tycoon"]');
-    let stats = JSON.parse(localStorage.getItem(STATS_KEY) || '{}');
     let currentFilter = 'all';
     let searchQuery = '';
-    let activeGameId = null;
 
-    function saveAll() {
-      localStorage.setItem(LIB_KEY, JSON.stringify(library));
-      localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-    }
+    const dialog = document.getElementById('dev-dialog');
 
-    function toggleLibrary(id) {
-      library = library.includes(id) ? library.filter(x => x !== id) : [...library, id];
-      saveAll();
-      render();
-    }
-
-    function updateModalTitle() {
-      const g = GAMES.find(x => x.id === activeGameId);
-      if (!g) return;
-      const best = stats[g.id]?.best || 0;
-      const logoEl = document.getElementById('player-logo');
-      logoEl.src = g.logo;
-      logoEl.alt = `Logo ${g.title}`;
-      document.getElementById('player-title').textContent = `${g.title} (${g.version}) — Record: ${best}`;
-    }
-
-    function openGameById(id) {
+    function openDevPopup(id) {
       const game = GAMES.find(g => g.id === id);
       if (!game) return;
-      activeGameId = id;
-      stats[id] = stats[id] || { plays: 0, best: 0 };
-      stats[id].plays += 1;
-      saveAll();
-      updateModalTitle();
-      document.getElementById('player-frame').src = game.url;
-      document.getElementById('player-dialog').showModal();
-      render();
-    }
-
-    function addScore(id, points) {
-      if (!id || typeof points !== 'number' || Number.isNaN(points)) return;
-      stats[id] = stats[id] || { plays: 0, best: 0 };
-      stats[id].best = stats[id].best + points;
-      saveAll();
-      updateModalTitle();
-      render();
+      const logoEl = document.getElementById('modal-logo');
+      logoEl.src = game.logo;
+      logoEl.alt = `Logo ${game.title}`;
+      document.getElementById('modal-title').textContent = `${game.title} — ${game.status}`;
+      document.getElementById('modal-message').innerHTML =
+        `<strong>Développement en cours</strong> pour <strong>${game.title}</strong> (${game.version}). ` +
+        `Le bouton renverra vers <code>${game.targetUrl}</code> dès la sortie officielle. ` +
+        `Suivez-nous sur les réseaux pour rester informé : <a href="${FACEBOOK_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline;">Facebook</a>.`;
+      dialog.showModal();
     }
 
     function renderStatsBar() {
-      const totalPlays = Object.values(stats).reduce((a, b) => a + (b.plays || 0), 0);
-      const bestScore = Math.max(0, ...Object.values(stats).map(b => b.best || 0));
       document.getElementById('stats-bar').innerHTML = `
-        <div class="stat-chip">Jeux actifs : <strong>${GAMES.length}</strong></div>
-        <div class="stat-chip">Bibliothèque : <strong>${library.length}</strong> jeux</div>
-        <div class="stat-chip">Parties jouées : <strong>${totalPlays}</strong></div>
-        <div class="stat-chip">Meilleur score : <strong>${bestScore}</strong> pts</div>
+        <div class="stat-chip">Projets suivis : <strong>${GAMES.length}</strong></div>
+        <div class="stat-chip">État : <strong>Développement en cours</strong></div>
+        <div class="stat-chip">Disponibilité : <strong>Bientôt dispo</strong></div>
       `;
     }
 
     function renderFeatured() {
       const hero = GAMES.find(g => g.featured) || GAMES[0];
-      const inLib = library.includes(hero.id);
       document.getElementById('featured').innerHTML = `
         <div>
-          <span class="pill">À la une • ${hero.status}</span>
+          <span class="pill">${hero.status} • ${hero.version}</span>
           <h1><img class="hero-logo" src="${hero.logo}" alt="Logo ${hero.title}" /> ${hero.title}</h1>
           <p>${hero.desc}</p>
-          <div style="display:flex;gap:0.7rem;flex-wrap:wrap;">
-            <button class="btn btn-gold" onclick="openGameById('${hero.id}')">▶ Jouer maintenant</button>
-            <button class="btn ${inLib ? 'btn-saved' : 'btn-ghost'}" onclick="toggleLibrary('${hero.id}')">
-              ${inLib ? '✔ Dans ma bibliothèque' : '+ Bibliothèque'}
-            </button>
+          <div style="display:flex;gap:0.7rem;flex-wrap:wrap;align-items:center;">
+            <button
+              type="button"
+              class="btn btn-locked"
+              data-game-url="${hero.targetUrl}"
+              aria-disabled="true"
+              onclick="openDevPopup('${hero.id}')"
+            >🔒 Accéder au jeu (Bientôt dispo)</button>
+            <a href="${FACEBOOK_URL}" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Suivre sur Facebook</a>
           </div>
         </div>
         <div class="featured-art">
           <img src="${hero.logo}" alt="Logo ${hero.title}" />
           <div>${hero.genre} • ${hero.version}</div>
-          <div class="featured-sub">Fichier : ${hero.url}</div>
+          <div class="featured-sub">${hero.status}</div>
         </div>
       `;
     }
@@ -384,37 +382,37 @@
       renderFeatured();
       renderStatsBar();
       const filtered = GAMES.filter(g => {
-        const okFilter =
-          currentFilter === 'all' ||
-          (currentFilter === 'library' ? library.includes(g.id) : g.genre === currentFilter);
+        const okFilter = currentFilter === 'all' || g.genre === currentFilter;
         const okSearch =
           g.title.toLowerCase().includes(searchQuery) ||
           g.desc.toLowerCase().includes(searchQuery) ||
           g.genre.toLowerCase().includes(searchQuery);
         return okFilter && okSearch;
       });
-      document.getElementById('games-grid').innerHTML = filtered.map(g => {
-        const s = stats[g.id] || { plays: 0, best: 0 };
-        const inLib = library.includes(g.id);
-        return `
-          <article class="card">
-            <div class="thumb"><img src="${g.logo}" alt="Logo ${g.title}" /></div>
-            <div class="card-body">
-              <div class="meta">
-                <span>${g.genre} • ${g.version}</span>
-                <span style="color:var(--green);font-weight:700;">${g.status}</span>
-              </div>
-              <h3>${g.title}</h3>
-              <p>${g.desc}</p>
-              <div class="card-stats"><span>Parties : ${s.plays}</span><span>Record : ${s.best}</span></div>
-              <div class="card-actions">
-                <button class="btn btn-cyan" style="flex:1" onclick="openGameById('${g.id}')">▶ Jouer</button>
-                <button class="btn ${inLib ? 'btn-saved' : 'btn-ghost'}" onclick="toggleLibrary('${g.id}')">${inLib ? '✔' : '+'}</button>
-              </div>
+      document.getElementById('games-grid').innerHTML = filtered.map(g => `
+        <article class="card">
+          <div class="thumb"><img src="${g.logo}" alt="Logo ${g.title}" /></div>
+          <div class="card-body">
+            <div class="meta">
+              <span>${g.genre} • ${g.version}</span>
+              <span style="color:var(--gold);font-weight:700;">${g.status}</span>
             </div>
-          </article>
-        `;
-      }).join('') || `<p style="color:var(--muted);">Aucun jeu trouvé.</p>`;
+            <h3>${g.title}</h3>
+            <p>${g.desc}</p>
+            <div class="soon-tag">Bientôt dispo</div>
+            <div class="card-actions">
+              <button
+                type="button"
+                class="btn btn-locked"
+                style="flex:1"
+                data-game-url="${g.targetUrl}"
+                aria-disabled="true"
+                onclick="openDevPopup('${g.id}')"
+              >🔒 Bientôt dispo</button>
+            </div>
+          </div>
+        </article>
+      `).join('') || `<p style="color:var(--muted);">Aucun projet trouvé.</p>`;
     }
 
     /* ── NEIGE NOËL ── */
@@ -465,23 +463,7 @@
       render();
     });
     document.getElementById('search').addEventListener('input', e => { searchQuery = e.target.value.trim().toLowerCase(); render(); });
-
-    const dialog = document.getElementById('player-dialog');
-    const frame = document.getElementById('player-frame');
-    document.getElementById('score-btn').addEventListener('click', () => addScore(activeGameId, 100));
-    document.getElementById('close-modal').addEventListener('click', () => { frame.src = ''; activeGameId = null; dialog.close(); });
-    document.getElementById('fullscreen-btn').addEventListener('click', () => frame.requestFullscreen?.());
-
-    addEventListener('message', event => {
-      const data = event.data;
-      if (data && data.type === 'GAME_SCORE' && data.gameId) {
-        stats[data.gameId] = stats[data.gameId] || { plays: 0, best: 0 };
-        stats[data.gameId].best = Math.max(stats[data.gameId].best, Number(data.score) || 0);
-        saveAll();
-        if (activeGameId === data.gameId) updateModalTitle();
-        render();
-      }
-    });
+    document.getElementById('close-modal').addEventListener('click', () => dialog.close());
 
     render();
   </script>
